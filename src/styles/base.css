@@ -1,0 +1,170 @@
+/**
+ * 千花 Millefiori 2.0 · 基础样式
+ * 只做 reset + 全局基础，不写任何组件样式（组件样式一律走 scoped）。
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  /* 数字用等宽字形（tabular-nums）：识别结果的百分比 / 耗时（ms）列数字
+     固定宽度，行内小数点后不再左右跳动。字体不支持 tnum 时浏览器自动忽略，
+     不会破坏渲染。也一并覆盖 .verdict__pct / .legend__pct 等数字列。 */
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  /* 禁掉浏览器给图片挂的拖拽/悬浮工具条 —— 它会浮在内容上方，很干扰 */
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/*
+ * 1.x 的坑 #3：`hidden` 属性被 `.preview-img { display:block }` 覆盖，
+ * 导致「该藏起来的元素照样占位」。这里全局兜住，后面任何组件都不必再记这件事。
+ */
+[hidden] {
+  display: none !important;
+}
+
+/* 焦点可见性：键盘可达性，别用 outline:none 一刀切 */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   页面容器（所有工作页共用）
+   ─────────────────────────────────────────────────────────────
+   2026-11-24：用户看截图说「所有东西都挤在一起、小气、放不开」。
+   实测病根：`.workspace` 声明了 `max-width: 1180px`，但它是 `display:flex`，
+   内容自然宽只有 **605px**，1440 屏上左右各空 417px —— max-width 从未被达到。
+   所以这里把版面做成**显式宽度**（`width:100%` + `max-width`），
+   让它真的撑到 1180，而不是被内容宽度牵着走。
+
+   纪律：页面**不许**自己写 max-width / padding，一律引用本类。
+   否则就是 1.x 那种「同一个值在四个文件里各写一遍，改一处漏三处」。
+   ============================================================ */
+.page {
+  width: 100%;
+  max-width: var(--w-page);
+  margin: 0 auto;
+  padding: 0 var(--pad-page) var(--s-8);
+  display: flex;
+  flex-direction: column;
+  /* 吃满 `.app-shell` 的剩余高度 —— 空态靠这条才有"剩余空间"可居中
+     （`.surface--empty` 的 `margin-block:auto`）。没有它，页面高度就等于内容高，
+     空态永远吊在顶部、下面空一大片（实测 deadBelow=424px）。
+     `min-height:0` 让内部可滚动区域在需要时能收缩。 */
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 页面题：每页唯一的大标题，用来建立焦点。
+   这是「字号谱系是平的」那个问题的正面修法 —— 工作页以前最大的字是空态里
+   那个 30px 的「+」，没有任何东西在说「这是哪一页」。 */
+.page__head {
+  padding: var(--s-6) 0 var(--s-5);
+  /* 纵向 flex 里标题不许被压扁（否则小屏上会和正文挤在一起） */
+  flex: 0 0 auto;
+}
+
+.page__head h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-page);
+  font-weight: 650;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.02em;
+}
+
+.page__head p {
+  margin-top: var(--s-2);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  color: var(--c-text-2);
+  max-width: 54ch;
+}
+
+/* 标题与动作同排（例：历史页的「导出 CSV / 清空」） */
+.page__head--inline {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-5);
+  flex-wrap: wrap;
+}
+
+/* 页内区块：纵向不压缩，避免被 flex 切掉半截（做 mockup 时踩过，
+   四栏概览的数字被压成「只露上半截」）。
+   保留这条：HistoryPanel 等自撑高度的 section 依赖它。
+   功能页（/image /camera /video）里 .surface 要填满剩余高度，那是组件
+   scoped 样式把 flex 覆盖成 1 1 auto 做的，不靠全局 —— 所以这里改不动它们，
+   别误以为删了这条它们也能撑开。
+   宽度（task-76）：`.page` 的 `width:100%` + `max-width:var(--w-page)` 共同决定，
+   视口窄于 --w-page(1800px) 时 100% 生效（375 实测 .page=375 不溢出），
+   大屏封顶在 1800（1920/2560 实测 .page=1800，内容 1704）。 */
+.page > section,
+.page > .page__body {
+  flex: 0 0 auto;
+}
+
+/* 窄屏收页边距。**不写死断点猜内容**，只按视口宽度调边距这一件事。 */
+@media (max-width: 720px) {
+  :root {
+    --pad-page: var(--s-5);
+  }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --pad-page: var(--s-4);
+  }
+}
+
+/* 尊重系统的减少动效设置 —— 1.x 漏掉过几处，这里做成全局兜底 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

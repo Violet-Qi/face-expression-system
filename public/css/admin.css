@@ -1,0 +1,440 @@
+/* ============================================================
+   admin.css —— 管理台样式
+   ------------------------------------------------------------
+   故意独立成文件：管理台不加载主站任何 JS/CSS（主站的 js 依赖
+   face-api 那一整套，管理台完全用不到），这样后台可以独立打包、
+   独立部署，也不会因为主站改样式而连带出问题。
+   配色沿用主站，保证看起来是同一个产品。
+   ============================================================ */
+
+:root {
+  --primary: #ec6a0c;
+  --text: #23282f;
+  --text-muted: #6b7684;
+  --border: #e3e8ee;
+  --border-strong: #cfd6de;
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --ok: #2f9e44;
+  --warn: #b4530a;
+  --danger: #c22f2f;
+  --radius: 8px;
+  --shadow: 0 1px 2px rgba(24, 32, 40, .06), 0 1px 3px rgba(24, 32, 40, .04);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px 16px 60px;
+  font: 14px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.wrap { max-width: 1120px; margin: 0 auto; }
+
+/* ---------------- 登录页 ---------------- */
+.login-box {
+  max-width: 360px;
+  margin: 10vh auto 0;
+  padding: 28px 26px 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.login-box h1 {
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+
+.login-box .sub {
+  margin: 0 0 20px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.field { margin-bottom: 14px; }
+
+.field label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.field input {
+  width: 100%;
+  padding: 9px 11px;
+  font-size: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+}
+
+.field input:focus { border-color: var(--primary); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  transition: background .15s linear, border-color .15s linear;
+}
+
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.btn-primary {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-primary:hover { background: #d75f08; color: #fff; }
+
+.btn-danger:hover { border-color: var(--danger); color: var(--danger); }
+
+.msg {
+  margin-top: 12px;
+  font-size: 12.5px;
+  min-height: 18px;
+}
+
+.msg.err { color: var(--danger); }
+.msg.ok { color: var(--ok); }
+
+/* ---------------- 顶栏 ---------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 20px;
+  flex: 1 1 auto;
+}
+
+.topbar h1 small {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 8px;
+}
+
+/* ---------------- 卡片与指标 ---------------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+
+.card .k {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.card .v {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.card .u {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+/* ---------------- 面板 ---------------- */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.panel h2 .hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.panel-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+/* ---------------- 表情分布条 ---------------- */
+.bars { display: flex; flex-direction: column; gap: 9px; }
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.bar-row .label { width: 52px; flex: none; color: var(--text-muted); }
+
+.bar-row .track {
+  flex: 1 1 auto;
+  height: 14px;
+  background: #eef1f4;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.bar-row .track > i {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  transition: width .25s linear;
+}
+
+.bar-row .num { width: 96px; flex: none; text-align: right; color: var(--text-muted); }
+
+/* ---------------- 趋势图 ---------------- */
+#dayChart {
+  width: 100%;
+  height: 180px;
+  display: block;
+}
+
+/* ---------------- 表格 ---------------- */
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+th {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  background: #fafbfc;
+}
+
+tbody tr:hover { background: #fcfcfd; }
+
+td.expr-cell {
+  white-space: normal;
+  min-width: 180px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  color: #fff;
+  background: #8a94a0;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.empty {
+  padding: 28px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.foot {
+  margin-top: 22px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.8;
+}
+
+[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .bar-row .num { width: 76px; }
+  .card .v { font-size: 22px; }
+}
+
+/* ============================================================
+   管理台动效层 v2（2026-11-08，与主站同一套非线性曲线）
+   入场 ease-out / 弹出带过冲的 back；同样尊重 prefers-reduced-motion
+   ============================================================ */
+@keyframes fxInUp {
+  from { opacity: 0; transform: translateY(28px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fxPop {
+  from { opacity: 0; transform: scale(.9); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fxInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 登录后标题栏从上落下 */
+.admin-header { animation: fxInDown 320ms cubic-bezier(.22,1,.36,1) both; }
+
+/* 指标卡逐个弹出（带过冲） */
+.card { animation: fxPop 320ms cubic-bezier(.34,1.56,.64,1) both; }
+.card:nth-child(1) { animation-delay: 60ms; }
+.card:nth-child(2) { animation-delay: 120ms; }
+.card:nth-child(3) { animation-delay: 180ms; }
+.card:nth-child(4) { animation-delay: 240ms; }
+.card:nth-child(5) { animation-delay: 300ms; }
+
+/* 区块从下往上 */
+section.card { animation: fxInUp 320ms cubic-bezier(.22,1,.36,1) both; }
+
+/* 按钮过渡（非线性） */
+.btn, .btn-primary, .btn-danger, select {
+  transition:
+    background-color 140ms cubic-bezier(.22,1,.36,1),
+    border-color     140ms cubic-bezier(.22,1,.36,1),
+    color            140ms cubic-bezier(.22,1,.36,1),
+    box-shadow       140ms cubic-bezier(.22,1,.36,1),
+    transform        140ms cubic-bezier(.34,1.56,.64,1),
+    opacity          140ms cubic-bezier(.22,1,.36,1);
+}
+.btn:not(:disabled):active,
+.btn-primary:not(:disabled):active,
+.btn-danger:not(:disabled):active {
+  transform: translateY(2px) scale(.965);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover { transform: translateY(-2px); }
+}
+
+/* 分布条 / 趋势柱状的轨道推进 */
+.bar-row .track > i { transition: width 320ms cubic-bezier(.22,1,.36,1); }
+
+/* 表格行悬停 */
+tbody tr { transition: background-color 140ms cubic-bezier(.22,1,.36,1); }
+
+/* 登录表单 */
+form, .login-form { animation: fxInUp 320ms cubic-bezier(.22,1,.36,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+/* ============================================================
+   用户管理（v1.7.0）
+   ============================================================ */
+
+.btn-mini {
+  padding: 4px 9px;
+  font-size: 12px;
+  margin-right: 4px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  font-size: 11.5px;
+  border-radius: 999px;
+  background: var(--bg, #f4f6f8);
+  color: var(--text-muted, #8a94a0);
+  border: 1px solid var(--border, #e6eaef);
+}
+.tag-ok { color: #2f6b3a; background: #eef7ef; border-color: #cfe6d3; }
+.tag-off { color: #8a5a12; background: #fdf6e9; border-color: #f0e0c2; }
+
+.row-guest td { background: #fafbfc; }
+
+#userHint { font-weight: 400; }
+/* 识别模式色块：深底白字，和 .tag（浅底彩字）区分开 */
+.kind-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 12px;
+  color: #fff;
+  border-radius: 999px;
+}
+/* 水波点击反馈（与主站同一套，admin 页面不加载 style.css 所以需要单独一份） */
+.fx-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0);
+  will-change: transform, opacity;
+  animation: rippleSpread 560ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+@keyframes rippleSpread {
+  0%   { transform: scale(0);    opacity: .34; }
+  15%  { transform: scale(.34);  opacity: .30; }
+  60%  { transform: scale(.86);  opacity: .12; }
+  100% { transform: scale(1);    opacity: 0; }
+}
+.btn, .btn-primary, .btn-ghost, .btn-mini, .tab-btn, .link-btn { position: relative; }
+.btn > *, .btn-primary > *, .btn-ghost > *, .btn-mini > *, .tab-btn > *, .link-btn > * {
+  position: relative; z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) { .fx-ripple { display: none; } }

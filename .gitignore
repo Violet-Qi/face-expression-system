@@ -1,0 +1,32 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 运行时数据
+server/data/
+*.db
+*.db-wal
+*.db-shm
+secret.key
+
+# 模型与运行时（体积大，从 GitHub 排除；clone 后按 README 说明补充）
+# 与 1.x 分支保持同一取舍：mediapipe 三件套与 face_landmarker.task 入库，其余按下表下载
+public/models/*
+!public/models/face_landmarker.task
+public/lib/*
+!public/lib/face-api.js
+!public/lib/mediapipe/
+!public/lib/mediapipe/**
+
+# 打包产物
+*.zip
+*.7z
+*.rar
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
