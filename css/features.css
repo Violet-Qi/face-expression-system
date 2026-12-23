@@ -510,3 +510,31 @@ body.fx-switch .page:not([hidden]) .panel:not(#leftPanel):not(.result-overlay) {
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
+
+/* ============================================================
+   6) 页头「前往新版页面」入口（1.9 Next 保留兜底 → 去 2.0 /millefiori/）
+   ------------------------------------------------------------
+   index.html .header-actions 首位的 <a class="settings-btn new-version-link">。
+   借用 .settings-btn 胶囊体系，但视觉**弱一档**、不跟分析/登录/设置抢：
+   透明底 + 虚线边，hover 才恢复实底（.new-version-link:hover 与本文件注释
+   同权重晚于 style.css 的 .settings-btn:hover，后出现者胜，合法覆盖）。
+   不重定义任何 1.9.5 token。
+   宽度账（基线 _stylist_exp_header_baseline.js：375/412 动作区 168.1px、
+   768/1440 全字版 417.9px，均 overflowX=0）：
+     · >900px 放全字（~130px，1440 屏富余）；
+     · ≤900px 收成图标（~42px）——375/412 基线加一个图标位仍有 ~150px 给品牌列；
+       768 必须一起收：style.css 的 .settings-btn-txt 自动隐藏只管 ≤760，
+       761~900 会漏进来，所以文案 span 用私有类 .new-version-txt 自己收。
+   动效：只有继承自 .settings-btn 的 transition，style.css 的
+   prefers-reduced-motion 块（L1849-1851）已含 .settings-btn，无需再补。 */
+.new-version-link {
+  background: transparent;
+  border-style: dashed;
+  text-decoration: none;
+}
+.new-version-link:hover {
+  background: var(--card);
+}
+@media (max-width: 900px) {
+  .new-version-txt { display: none; }
+}
