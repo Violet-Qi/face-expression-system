@@ -3,8 +3,13 @@
 > 一个**纯前端**的浏览器人脸表情识别系统。
 > 图片、摄像头、视频文件三种输入，识别 7 类表情，**全部在本机完成——照片不出本机**；
 > 另有实验窗口「异构双引擎级联」——同一张脸，一套说是什么表情，另一套说有多用力。
+>
+> **2.0 beta（千花 · Millefiori）已发布** —— 全新界面、Vue 3 + TypeScript 架构，
+> 源码在 [`2.0` 分支](https://github.com/Violet-Qi/face-expression-system/tree/2.0)，
+> 线上体验：[loyalcai.xyz/millefiori/](https://loyalcai.xyz/millefiori/)，版本说明见 [v2.0-beta Release](https://github.com/Violet-Qi/face-expression-system/releases/tag/v2.0-beta)。
 
 ![版本](https://img.shields.io/badge/version-1.9%20Next-blue)
+![2.0 beta](https://img.shields.io/badge/2.0-beta-orange)
 ![隐私](https://img.shields.io/badge/隐私-照片不出本机-success)
 ![PWA](https://img.shields.io/badge/PWA-可安装_·_断网可用-purple)
 
