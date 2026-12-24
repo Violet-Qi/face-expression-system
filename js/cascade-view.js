@@ -183,6 +183,13 @@ async function runCascadeDetect() {
         .detectAllFaces(resultImg, options)
         .withFaceLandmarks(typeof useTinyLandmarks === 'function' ? useTinyLandmarks() : undefined)
         .withFaceExpressions();
+      /* 年龄性别：与主图片页同一条规则 —— 模型加载失败（models.js 允许降级）时
+         isLoaded 为 false，就不接这一步，结果里没有 age/gender 字段，
+         faceMetaText 会返回 ''，页面自然不渲染那一行。
+         这几行只影响展示，不进判定、不进统计。 */
+      if (faceapi.nets.ageGenderNet && faceapi.nets.ageGenderNet.isLoaded) {
+        chain = chain.withAgeAndGender();
+      }
       faResults = await chain;
     } catch (e) {
       console.error('[级联] face-api 失败', e);
@@ -291,8 +298,10 @@ function _cascadeDraw(faResults) {
     ctx.fillText(label, Math.max(0, box.x), ty);
 
     // 强度描述（MediaPipe）：显示在框下方，青色小字
-    if (res._cascadeText) {
-      const text = res._cascadeText;
+    const metaText = (typeof faceMetaText === 'function') ? faceMetaText(res) : '';
+    const overlayText = [metaText, res._cascadeText].filter(Boolean).join(' · ');
+    if (overlayText) {
+      const text = overlayText;
       const fs2 = Math.max(9, 13 * scale);
       ctx.fillStyle = '#0ea5e9';
       ctx.font = `${fs2}px "Segoe UI", Arial, sans-serif`;
@@ -331,6 +340,15 @@ function _cascadeRenderInfo(faResults, mpReady) {
     extra.textContent = res._cascadeText || (mpReady ? '（未检出可用强度数据）' : '');
 
     row.appendChild(labelLine);
+    /* 年龄性别小字：复用 render.js 的 faceMetaText（区间 + 性别置信门槛），
+       模型没加载 / 置信不足时它会返回 ''，这里自然不插这一行。 */
+    const metaText = (typeof faceMetaText === 'function') ? faceMetaText(res) : '';
+    if (metaText) {
+      const meta = document.createElement('div');
+      meta.className = 'cascade-meta';
+      meta.textContent = metaText;
+      row.appendChild(meta);
+    }
     row.appendChild(extra);
     content.appendChild(row);
   });
