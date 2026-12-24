@@ -2,6 +2,9 @@
 # models/ 整体排除，但放行级联强度判定用的 face_landmarker.task（v1.9 Next 方案 A 入库）
 models/*
 !models/face_landmarker.task
+# v1.9 Next-1：年龄性别两件套（0.43 MB，随仓库提供）
+!models/age_gender_model-weights_manifest.json
+!models/age_gender_model-shard1
 lib/onnxruntime/
 
 # v1.9 Next 方案 A：MediaPipe 三件套随仓库提供，不入排除

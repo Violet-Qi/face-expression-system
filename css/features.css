@@ -538,3 +538,79 @@ body.fx-switch .page:not([hidden]) .panel:not(#leftPanel):not(.result-overlay) {
 @media (max-width: 900px) {
   .new-version-txt { display: none; }
 }
+
+/* ============================================================
+   7) v1.9 Next-1 · 年龄性别信息行（.face-meta）
+   ------------------------------------------------------------
+   js/render.js renderInfo() 在每张脸的 .face-row **之后**插入
+   <p class="face-meta">年龄约 25–35 岁 · 女</p>（伴随行，不是第 5 列 ——
+   手机上 .face-row 已 4 列放不下）。这里只管样式，不碰逻辑。
+   对齐账（style.css）：.face-index 宽 52（L642-647）+ .face-row gap 10（L635）
+   = 62px，文字左缘落在 .face-label（表情名）下面。
+   margin-top 负 2px：把伴随行往它所属的那张脸拢（.face-row 自带 5px 上下 padding，
+   默认间距读起来像隔了一行）；bottom 6px：与下一条 .face-row 的分隔线留出距离。
+   色用 var(--text-muted)（1.9.5 已有，不新造 token），比正文的 .face-label
+   （14px 600 字重）小一号、弱色，读作注记而不是条目。
+   ≤480px 收掉左边距：手机上整行本来窄，62px 缩进会把「年龄约 X–Y 岁」挤成
+   两三行折字，宁可少一层对齐也要保住一行读完。
+   无动画、无 !important；style.css 一字未动。 */
+.face-meta {
+  margin: -2px 0 6px 62px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+@media (max-width: 480px) {
+  .face-meta { margin-left: 0; }
+}
+
+/* ============================================================
+   8) v1.9 Next-1 · 结果浮层「复制/保存结果」+ 摄像头镜像开关 + 镜像翻转
+   ------------------------------------------------------------
+   给 task-80（engineer）的三处新功能补样式，只动 features.css，
+   style.css 与 index.html 一字未改，全部复用 1.9.5 已有 token。
+
+   a) #copyResultBtn / #saveResultBtn（class="btn-ghost"，和 #backToUploadBtn
+      同排，在 #resultOverlay 的 .panel-title 里）。.panel-title 默认是 flex 不换行
+      （style.css L468），一行里挤「🔍 识别结果 (・ω・)ノ」+ 三个胶囊，375px 会横向溢出。
+      这里给这条标题行开 flex-wrap，并把浮层里的 .btn-ghost 收成不可压缩、整行标签
+      不内部折字（否则 flex 会先把按钮压成一列竖排汉字再考虑换行，比溢出更难看）。
+      装不下时按钮整颗换到第二行，不产生横向滚动。padding/font-size 比通用
+      .btn-ghost 收半档：标题行本就 13px 小字，别顶得太鼓。用 id+后代组合天然比
+      style.css 的 .btn-ghost(0,1,0) 更特殊，且 features.css 排在其后 → 合法覆盖，
+      不写 !important。
+   b) .cam-mirror（包住 #camMirrorToggle 复选框的 label）：照搬 1.9.5 .group-opt-label
+      的克制风格（13px、gap6、accent-color 走 --primary），弱色不抢眼。
+   c) #video.is-mirrored：镜像开启时把实时视频左右翻。静态 transform，无 transition、
+      不与 prefers-reduced-motion 打架。engineer 若最终用别的类名，改这一行即可。 */
+#resultOverlay .panel-title {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+#resultOverlay .panel-title .btn-ghost {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
+.cam-mirror {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.cam-mirror input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+#video.is-mirrored {
+  transform: scaleX(-1);
+}

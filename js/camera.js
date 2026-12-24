@@ -177,10 +177,22 @@ async function detectCameraFrame() {
       : res.expressions;
     const top = topExpression(smoothed);
 
-    // 开了打码就先盖住人脸，再画框和标签
-    if (maskEnabled) mosaicFaceRect(ctx, video, res.detection.box);
+    /* 镜像（task-80 功能5）：画面靠 CSS scaleX(-1) 翻 #video，但 face-api 读的是
+       视频**未翻转**的原始像素，检测框坐标还在原图坐标系里 ⇒ 直接画会左右错位。
+       这里把框的 x 换成 width - x - boxWidth（在画布自身坐标系里水平镜像），
+       打码和框用同一份镜像后的 box，否则开了打码会盖错位置。
+       不能给整个 canvas 加 scaleX(-1)：那样框对上了，但标签文字会反着写。 */
+    let box = res.detection.box;
+    if (cameraMirror) {
+      box = { x: cameraOverlay.width - box.x - box.width, y: box.y, width: box.width, height: box.height };
+    }
 
-    drawBox(ctx, res.detection.box, faceLabel(i, top, -1), scale);
+    // 开了打码就先盖住人脸，再画框和标签。
+    // 打码的**源**永远是原始 box（视频像素没翻），**落位**用镜像后的 box ——
+    // 所以传 destBox，让 mosaic 从原位置取像素、画到翻转后的位置。
+    if (maskEnabled) mosaicFaceRect(ctx, video, res.detection.box, undefined, box);
+
+    drawBox(ctx, box, faceLabel(i, top, -1), scale);
   });
 
   // 帧率统计

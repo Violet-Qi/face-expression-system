@@ -30,8 +30,8 @@
 
 /* ⚠️ 每次发版必须改这里的序号（p)-N 递增；它和 index.html 的 ?v= 是两个概念：
       ?v= 管单个文件的缓存键，CACHE_VERSION 管整个 SW 缓存代际。格式不必相同。 */
-/* 显示名 v1.9 Next；缓存令牌用无空格的 1.9next（空格在 URL/cache key 里会变成 %20） */
-const CACHE_VERSION = 'v1.9next(p)-8';
+/* 显示名 v1.9 Next-1；缓存令牌用无空格的 1.9next1（空格在 URL/cache key 里会变成 %20） */
+const CACHE_VERSION = 'v1.9next1(p)-3';
 const CACHE_NAME = 'qianyan-' + CACHE_VERSION;
 
 /* ① 核心层：安装时就要缓存好的（约 10 MB） */
@@ -85,6 +85,8 @@ const CORE_ASSETS = [
   './models/face_landmark_68_tiny_model.bin',
   './models/face_expression_model-weights_manifest.json',
   './models/face_expression_model.bin',
+  './models/age_gender_model-weights_manifest.json',
+  './models/age_gender_model-shard1',
 
   /* 示例图（点「用示例图片」要用） */
   './samples/test-face.jpg'

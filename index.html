@@ -8,9 +8,9 @@
   <link rel="manifest" href="manifest.json">
 
   <!-- 图标 -->
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=1.9next-12">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png?v=1.9next-12">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=1.9next-12">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=1.9next1-3">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png?v=1.9next1-3">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=1.9next1-3">
 
   <!-- iOS 全屏（配合"添加到主屏幕"） -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,8 +18,8 @@
   <meta name="apple-mobile-web-app-title" content="千颜万花">
   <meta name="mobile-web-app-capable" content="yes">
 
-  <link rel="stylesheet" href="css/style.css?v=1.9next-12">
-  <link rel="stylesheet" href="css/features.css?v=1.9next-12">
+  <link rel="stylesheet" href="css/style.css?v=1.9next1-3">
+  <link rel="stylesheet" href="css/features.css?v=1.9next1-3">
 </head>
 <body class="fx-anim">
 
@@ -126,7 +126,7 @@
         </h1>
       </div>
       <p class="subtitle">Web 人脸表情识别</p>
-      <p class="page-meta"><span id="versionLabel">v1.9 Next</span>　·　最后更新 2026-11　·　全部计算在浏览器本地完成</p>
+      <p class="page-meta"><span id="versionLabel">v1.9 Next-1</span>　·　最后更新 2026-12　·　全部计算在浏览器本地完成</p>
     </div>
     <div class="header-actions">
       <!-- 前往新版页面（千花 Millefiori 2.0 beta）—— 1.9 Next 保留做兜底，
@@ -256,6 +256,8 @@
         <div class="panel-title">
           <span class="panel-icon">🔍</span> <span>识别结果</span><span class="kao">(・ω・)ノ</span>
           <button type="button" class="btn-ghost result-back-btn" id="backToUploadBtn">← 返回上传图片</button>
+          <button type="button" class="btn-ghost" id="copyResultBtn" hidden>复制结果</button>
+          <button type="button" class="btn-ghost" id="saveResultBtn" hidden>保存结果图</button>
         </div>
         <div class="panel-body">
           <div class="canvas-wrap" id="imageCanvasWrap">
@@ -305,6 +307,11 @@
       <section class="panel">
         <div class="panel-title">
           <span class="panel-icon">🔍</span> <span>摄像头实时画面</span><span class="kao">(￣▽￣)</span>
+          <!-- 画面镜像开关：默认关。开启时视频 CSS scaleX(-1)，检测框坐标在 camera.js 里镜像
+               （不给 canvas 整体翻，否则标签文字会反）。 -->
+          <label class="cam-mirror" for="camMirrorToggle">
+            <input type="checkbox" id="camMirrorToggle"><span>镜像画面</span>
+          </label>
         </div>
         <div class="panel-body">
           <div class="canvas-wrap" id="cameraCanvasWrap">
@@ -749,36 +756,36 @@
   </footer>
 
   <!-- face-api.js 主库（已内置 TensorFlow.js，无需联网） -->
-  <script src="lib/face-api.js?v=1.9next-12"></script>
+  <script src="lib/face-api.js?v=1.9next1-3"></script>
 
   <!-- 业务代码按职责拆成 10 个文件。
        顺序有讲究：config 提供全局配置与状态，其余文件都要用它；
        main.js 必须最后 —— 它会在加载时"立即"绑定事件，
        所以要保证前面所有文件里的函数都已经定义好了。
        详见 代码导读.md -->
-  <script src="js/config.js?v=1.9next-12"></script>
-<script src="js/smoothing.js?v=1.9next-12"></script>
-<script src="js/appear-motion.js?v=1.9next-12"></script>
-<script src="js/ripple.js?v=1.9next-12"></script>
-<script src="js/changelog.js?v=1.9next-12"></script>
-<script src="js/model-registry.js?v=1.9next-12"></script>
-<script src="js/expression-engine.js?v=1.9next-12"></script>
-<script src="js/cascade-engine.js?v=1.9next-12"></script>
-<script src="js/cascade-view.js?v=1.9next-12"></script>
-<script src="js/auth.js?v=1.9next-12"></script>
-<script src="js/settings.js?v=1.9next-12"></script>
-<script src="js/diagnostics.js?v=1.9next-12"></script>
-  <script src="js/models.js?v=1.9next-12"></script>
-  <script src="js/render.js?v=1.9next-12"></script>
-  <script src="js/report.js?v=1.9next-12"></script>
-  <script src="js/image-select.js?v=1.9next-12"></script>
-  <script src="js/recognize.js?v=1.9next-12"></script>
-  <script src="js/camera.js?v=1.9next-12"></script>
-  <script src="js/video.js?v=1.9next-12"></script>
-  <script src="js/stats-trend.js?v=1.9next-12"></script>
-  <script src="js/grouping.js?v=1.9next-12"></script>
-  <script src="js/pwa.js?v=1.9next-12"></script>
-  <script src="js/main.js?v=1.9next-12"></script>
+  <script src="js/config.js?v=1.9next1-3"></script>
+<script src="js/smoothing.js?v=1.9next1-3"></script>
+<script src="js/appear-motion.js?v=1.9next1-3"></script>
+<script src="js/ripple.js?v=1.9next1-3"></script>
+<script src="js/changelog.js?v=1.9next1-3"></script>
+<script src="js/model-registry.js?v=1.9next1-3"></script>
+<script src="js/expression-engine.js?v=1.9next1-3"></script>
+<script src="js/cascade-engine.js?v=1.9next1-3"></script>
+<script src="js/cascade-view.js?v=1.9next1-3"></script>
+<script src="js/auth.js?v=1.9next1-3"></script>
+<script src="js/settings.js?v=1.9next1-3"></script>
+<script src="js/diagnostics.js?v=1.9next1-3"></script>
+  <script src="js/models.js?v=1.9next1-3"></script>
+  <script src="js/render.js?v=1.9next1-3"></script>
+  <script src="js/report.js?v=1.9next1-3"></script>
+  <script src="js/image-select.js?v=1.9next1-3"></script>
+  <script src="js/recognize.js?v=1.9next1-3"></script>
+  <script src="js/camera.js?v=1.9next1-3"></script>
+  <script src="js/video.js?v=1.9next1-3"></script>
+  <script src="js/stats-trend.js?v=1.9next1-3"></script>
+  <script src="js/grouping.js?v=1.9next1-3"></script>
+  <script src="js/pwa.js?v=1.9next1-3"></script>
+  <script src="js/main.js?v=1.9next1-3"></script>
 
 <!-- ============ iOS 安装引导（Safari 没有安装 API，只能图文引导）============ -->
 <div id="iosGuideMask" class="drawer-mask" hidden></div>

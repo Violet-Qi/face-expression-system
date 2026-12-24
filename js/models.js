@@ -141,6 +141,7 @@ const NET_SIZE_MB = {
   faceLandmark68TinyNet: 0.1,
   faceLandmark68Net: 0.35,
   faceExpressionNet: 0.3,
+  ageGenderNet: 0.43,
   faceRecognitionNet: 6.1
 };
 
@@ -166,6 +167,15 @@ async function initModels() {
       faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL), // 人脸关键点
       faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)      // 表情分类
     ]);
+    /* 年龄性别模型（仅 0.43 MB）：归入已内置模型，但**允许失败降级** ——
+       它只是表情识别之外的附加信息（render.js 里 age/gender 缺失就不渲染那一行），
+       加载失败绝不能把整页模型状态拖成 error，所以单独 try/catch，只 warn。
+       设计边界（lead 拍板）：年龄性别不进统计、不上报、不进批量 CSV。 */
+    try {
+      await faceapi.nets.ageGenderNet.loadFromUri(MODEL_URL);
+    } catch (err) {
+      console.warn('[年龄性别模型] 加载失败，表情识别不受影响：' + err.message);
+    }
     modelsReady = true;
     /* 如果上次选的是"均衡"档，启动时就把 SSD 也加载上
        （不静默：让用户看到"正在加载高精度模型"） */

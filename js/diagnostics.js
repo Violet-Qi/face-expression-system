@@ -22,7 +22,10 @@
 const DIAG_MODELS = [
   { key: 'tinyFaceDetector',        net: () => faceapi.nets.tinyFaceDetector,        cn: '人脸检测' },
   { key: 'faceLandmark68TinyNet',   net: () => faceapi.nets.faceLandmark68TinyNet,   cn: '关键点' },
-  { key: 'faceExpressionNet',       net: () => faceapi.nets.faceExpressionNet,       cn: '表情分类' }
+  { key: 'faceExpressionNet',       net: () => faceapi.nets.faceExpressionNet,       cn: '表情分类' },
+  /* 年龄性别是允许降级失败的内置模型（models.js 单独 try/catch），
+     诊断面板要能区分「加载成功」和「加载失败只警告」，所以必须列在这里。 */
+  { key: 'ageGenderNet',            net: () => faceapi.nets.ageGenderNet,            cn: '年龄性别' }
 ];
 
 /** 读当前运行状态，返回一个纯数据对象（方便测试断言） */

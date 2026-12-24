@@ -77,7 +77,10 @@ const DETECT_PRESETS = MODEL_REGISTRY.reduce((acc, p) => { acc[p.key] = p; retur
 const DEFAULT_PRESET_KEY = MODEL_REGISTRY[0].key;
 
 /** 某个网络属于「已内置」还是「按需下载」 */
-const BUILTIN_NETS = ['tinyFaceDetector', 'faceLandmark68TinyNet', 'faceExpressionNet'];
+/* ageGenderNet（0.43MB）随页面打开就加载，归入已内置。它不出现在任何档位的 nets 里
+   （档位表只管检测器/关键点），所以加进这里对 netsToLoadFor 没有副作用，
+   只是让"已内置"的语义完整 —— 诊断/按需下载判定都以这张表为准。 */
+const BUILTIN_NETS = ['tinyFaceDetector', 'faceLandmark68TinyNet', 'faceExpressionNet', 'ageGenderNet'];
 
 /** 按档位取需要加载的额外网络（排除已内置的与表情模型） */
 function netsToLoadFor(presetKey) {

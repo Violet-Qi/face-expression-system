@@ -8,7 +8,7 @@
 > 源码在 [`2.0` 分支](https://github.com/Violet-Qi/face-expression-system/tree/2.0)，
 > 线上体验：[loyalcai.xyz/millefiori/](https://loyalcai.xyz/millefiori/)，版本说明见 [v2.0-beta Release](https://github.com/Violet-Qi/face-expression-system/releases/tag/v2.0-beta)。
 
-![版本](https://img.shields.io/badge/version-1.9%20Next-blue)
+![版本](https://img.shields.io/badge/version-1.9%20Next--1-blue)
 ![2.0 beta](https://img.shields.io/badge/2.0-beta-orange)
 ![隐私](https://img.shields.io/badge/隐私-照片不出本机-success)
 ![PWA](https://img.shields.io/badge/PWA-可安装_·_断网可用-purple)
@@ -32,7 +32,7 @@
 
 ## 版本历史
 
-共 24 个正式版本（`v1.0` → `v1.9 Next`），每个正式版本都有独立 tag；
+共 25 个正式版本（`v1.0` → `v1.9 Next-1`），每个正式版本都有独立 tag；
 另有一条未发布、未打 tag 的实验分支 **`v1.9.EXP`**（见下表）。
 
 ```bash
@@ -57,6 +57,7 @@ git log --oneline --all    # 看完整演进
 | `v1.9.5` | 11-18 | **PWA 化**：可安装到桌面、断网可用、三级缓存策略 |
 | `v1.9.EXP` | 11-23 | **实验版重构**：MIUI 风格玻璃拟态 + 弹簧动效 + 弹窗从按钮展开；未上线、未打 tag，只作为 `v1.9 Next` 的功能来源（见下方说明） |
 | `v1.9 Next` | 11-23 | **三层切**：功能套用实验版、UI 沿用 1.9.5。新增「异构双引擎级联」、图片页浮层、手机端模式条适配、上传区高度动画 |
+| `v1.9 Next-1` | 12-24 | **1.9 系列收官小版**：年龄性别小字（只看不记）、Ctrl+V 粘贴图片、复制结果 / 保存带框图、1-4 与 Esc 快捷键、摄像头镜像画面 |
 
 > **注**：`v1.7.3` 没有单独的源码包（当时未单独打包），因此仓库中没有该 tag。
 > 其内容（四套主题色）已被 `v1.8.0` 包含。
@@ -94,6 +95,7 @@ cd face-expression-system
 **模型文件没有整体纳入版本控制**（避免仓库过重）。其中基础检测 / 表情模型请按下表下载到 `models/` 目录：
 
 > **v1.9 Next 起**，`lib/mediapipe/`（约 15 MB）与 `models/face_landmarker.task`（约 3.8 MB）**已随仓库提供**，克隆后"异构双引擎级联"即可开箱使用。
+> **v1.9 Next-1 起**，年龄性别模型 `models/age_gender_model-*`（约 0.43 MB）也**已随仓库提供**；加载失败会自动降级，不影响表情识别。
 
 | 文件 | 大小 | 来源 |
 |---|---|---|

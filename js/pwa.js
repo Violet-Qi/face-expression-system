@@ -247,14 +247,14 @@ function initPWA() {
     console.log('[PWA] 以独立应用模式运行');
   }
 
-  /* ⑦ 页头版本号：安装版显示 "v1.9 Next(p)"，网页版显示 "v1.9 Next" */
+  /* ⑦ 页头版本号：安装版显示 "v1.9 Next-1(p)"，网页版显示 "v1.9 Next-1" */
   syncVersionLabel();
 }
 
 /**
  * 版本号显示区分：
- *   普通网页    v1.9 Next
- *   装到桌面的  v1.9 Next(p)   —— p = PWA，一眼看出是应用版
+ *   普通网页    v1.9 Next-1
+ *   装到桌面的  v1.9 Next-1(p)   —— p = PWA，一眼看出是应用版
  */
 function syncVersionLabel() {
   const el = document.getElementById('versionLabel');
@@ -265,7 +265,7 @@ function syncVersionLabel() {
   el.dataset.base = base;
 
   // 把结尾的 "Next" 拆出来做成渐变徽章，其余保持普通文本
-  const m = base.match(/^(.*?\s)(Next)\s*$/i);
+  const m = base.match(/^(.*?\s)(Next(?:-\d+)?)\s*$/i);
   const inner = m
     ? m[1] + '<span class="next-badge">' + m[2] + '</span>'
     : base;

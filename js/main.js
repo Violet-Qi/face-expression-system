@@ -88,11 +88,20 @@ function renderView() {
   overlay.hidden           = !ui.resultShown;
   resultPlaceholder.hidden = ui.resultShown;
   resultOverlay.hidden     = !ui.resultShown;   // 整个结果浮层随 resultShown 显隐
+  /* 「复制结果」「保存结果图」只在**有结果可拿**时才显示：
+     既要有浮层（resultShown），也要 lastResults 真的存在（刚换图/清空会置 null）。
+     无结果时藏着，避免用户点了个空。 */
+  const hasResultToExport = ui.resultShown && !!(lastResults && lastResults.length);
+  copyResultBtn.hidden = !hasResultToExport;
+  saveResultBtn.hidden = !hasResultToExport;
 
   /* ---- 5. 摄像头画面：出图时显示 video + 画布，否则显示占位提示 ---- */
   video.hidden             = !ui.cameraLive;
   cameraOverlay.hidden     = !ui.cameraLive;
   cameraPlaceholder.hidden = ui.cameraLive;
+  // 镜像：只翻视频元素（CSS），检测框坐标在 camera.js 里镜像。这里同步 class，
+  // 保证「停止→再开启」「切走再切回」后视觉与 cameraMirror 状态始终一致。
+  video.classList.toggle('is-mirrored', cameraMirror);
 
   /* ---- 6. 视频文件画面：载入视频后显示 video + 画布 ---- */
   videoFile.hidden        = !ui.videoShown;
@@ -981,6 +990,189 @@ if (new URLSearchParams(location.search).has('debug')) {
     }
   };
 }
+
+/* ============================================================
+   task-80 · 五个小功能（粘贴识别 / 复制结果 / 保存标注图 / 快捷键 / 摄像头镜像）
+   ------------------------------------------------------------
+   全部是"锦上添花"的输入输出便利，不动识别判定流程。集中放在文件末尾，
+   与上方既有逻辑用空行隔开，方便将来整段回退。
+   ============================================================ */
+
+/* ---------------- 功能1：粘贴图片识别 ---------------- */
+/* 从剪贴板拿到图片就走现成的 acceptFiles（大小/格式校验、入队、切图全在里面，
+   别在这里重复写 MAX_FILE_MB 检查）。只在图片模式生效：摄像头/视频/级联页
+   粘一张图没有落点，硬塞反而怪。 */
+document.addEventListener('paste', (e) => {
+  if (mode !== 'image') return;
+  const t = e.target;
+  // 用户可能在输入框里粘文字（登录名、设置项），不能抢
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  let imageFile = null;
+  // DataTransferItemList 在 Chromium 里不是可迭代对象（没有 Symbol.iterator），
+  // 只能用 length + 下标访问，别写 for...of。
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (it.kind === 'file' && it.type && it.type.startsWith('image/')) {
+      imageFile = it.getAsFile();
+      if (imageFile) break;
+    }
+  }
+  if (!imageFile) return;   // 没有图片：不拦截、不提示（可能只是粘了一段文字）
+
+  // 剪贴板里的图片没有文件名，补一个能看懂的（acceptFiles 校验的是 type/size，name 只用于展示）
+  const named = new File([imageFile], `粘贴图片-${Date.now()}.png`, { type: imageFile.type || 'image/png' });
+  acceptFiles([named]);
+  showInfo('已从剪贴板载入图片。', false);
+});
+
+/* ---------------- 功能2：一键复制结果文案 ---------------- */
+/* 文案与屏幕上的信息框同一份口径：总述一行 + 每张脸一行
+   「人脸1 · 高兴 99.7% · 年龄约 30–40 岁 · 女」。
+   年龄性别段走 render.js 的 faceMetaText()（唯一出处，不会和界面漂移）。
+   注意：这份文案只在用户主动点「复制」时进剪贴板，不进统计、不上报。 */
+function buildResultText() {
+  if (!lastResults || !lastResults.length) return '';
+  const lines = [`共 ${lastResults.length} 张脸，耗时 ${lastInfoCostMs} 毫秒`];
+  lastResults.forEach((res, i) => {
+    const top = topExpression(res.expressions);
+    let line = `人脸${i + 1} · ${EXPR_CN[top.name] || top.name} ${(top.value * 100).toFixed(1)}%`;
+    const meta = faceMetaText(res);
+    if (meta) line += ` · ${meta}`;
+    lines.push(line);
+  });
+  return lines.join('\n');
+}
+
+/** 写剪贴板：优先异步 Clipboard API，失败/不可用（非安全上下文）回退 execCommand */
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (err) {
+    console.warn('[复制] Clipboard API 失败，回退 execCommand：' + err.message);
+  }
+  // 回退：临时 textarea + execCommand。用完必须移除，别留在 DOM 里占位/被聚焦抢位
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (err) {
+    console.error('[复制] execCommand 也失败：', err);
+    return false;
+  }
+}
+
+let copyFlashTimer = null;
+copyResultBtn.addEventListener('click', async () => {
+  const text = buildResultText();
+  if (!text) { showInfo('还没有可复制的识别结果。', true); return; }
+  const ok = await copyToClipboard(text);
+  if (!ok) { showInfo('复制失败，请手动选中信息区的文字复制。', true); return; }
+  // 按钮临时变「已复制 ✓」再还原。只换 textContent，不动结构/类名（换类名会让 :hover 过渡抽风）
+  if (copyFlashTimer) clearTimeout(copyFlashTimer);
+  copyResultBtn.textContent = '已复制 ✓';
+  copyFlashTimer = setTimeout(() => {
+    copyResultBtn.textContent = '复制结果';
+    copyFlashTimer = null;
+  }, 1500);
+});
+
+/* ---------------- 功能3：保存带标注的结果图 ---------------- */
+/* 合成 canvas 尺寸 = 原图自然像素（不是屏幕显示尺寸），和 #overlay 的内部
+   分辨率一致，直接 1:1 叠上去就对位。用 toBlob 不用 toDataURL：大图 base64
+   编码慢、还多占一截内存。命名风格照批量导出的 千颜万花/批量识别结果_日期。 */
+saveResultBtn.addEventListener('click', () => {
+  if (!resultImg.naturalWidth || !resultImg.naturalHeight) return;  // 图还没解码完：静默等用户再点
+  const w = resultImg.naturalWidth;
+  const h = resultImg.naturalHeight;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.drawImage(resultImg, 0, 0, w, h);
+  // overlay.width/height 在 drawResults 里就是按 naturalWidth/Height 设的，正常应相等；
+  // 不等说明中间出过状态差，按原图尺寸缩放叠上去兜底。
+  try { ctx.drawImage(overlay, 0, 0, w, h); } catch (err) { console.warn('[保存结果图] 叠加层合成失败：', err); }
+  cv.toBlob((blob) => {
+    if (!blob) { showInfo('结果图导出失败（画布转 Blob 为空）。', true); return; }
+    const d = new Date();
+    const pad2 = n => String(n).padStart(2, '0');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `千颜万花_识别结果_${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    // 延迟释放：点击下载是异步读 href 的，立即 revoke 有些浏览器会拿到空文件
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }, 'image/png');
+});
+
+/* ---------------- 功能4：快捷键 1/2/3/4 + Esc ---------------- */
+/* 弹窗/抽屉开着的判断。查这些（2026-12-24 grep index.html + js 收口）：
+   #changelogModal #anaModal #presetModal #authPanel #settingsDrawer #iosGuideModal ——
+   它们全用 hidden 属性控制显隐（settings.js/auth.js/changelog.js 一致），没有
+   靠 class 或 display 打开的。#resultOverlay 不算弹窗，它是页面内容本身。
+   将来若新增弹层，记得加进这张列表。 */
+function _anyOverlayOpen() {
+  const ids = ['changelogModal', 'anaModal', 'presetModal', 'authPanel', 'settingsDrawer', 'iosGuideModal'];
+  return ids.some(id => {
+    const el = document.getElementById(id);
+    return el && !el.hidden;
+  });
+}
+
+window.addEventListener('keydown', (e) => {
+  const t = e.target;
+  // 输入框里打字不该切页
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  // 带修饰键的组合（Ctrl+1 切浏览器标签页等）不抢
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (_anyOverlayOpen()) return;
+
+  if (e.key === 'Escape') {
+    // 只处理「图片模式 + 结果浮层可见」这一种 Esc，等价点返回按钮。
+    // 其他 Esc 监听（changelog/auth/settings）各自管自己的弹层，上面 _anyOverlayOpen 已避开。
+    if (mode === 'image' && !resultOverlay.hidden) {
+      e.preventDefault();
+      backToUploadBtn.click();
+    }
+    return;
+  }
+
+  const KEY_MODE = { '1': 'image', '2': 'camera', '3': 'video', '4': 'cascade' };
+  const target = KEY_MODE[e.key];
+  if (target) {
+    e.preventDefault();
+    switchMode(target);
+  }
+});
+
+/* ---------------- 功能5：摄像头镜像开关 ---------------- */
+/* 只翻视频元素（CSS，renderView 里同步 class），检测框坐标在 camera.js 的
+   detectCameraFrame 里做水平镜像 —— 不给 canvas 整体 scaleX(-1)，否则标签文字反。
+   状态不持久化；停止摄像头也不重置（用户偏好保持到下次开启）。 */
+camMirrorToggle.addEventListener('change', () => {
+  cameraMirror = camMirrorToggle.checked;
+  video.classList.toggle('is-mirrored', cameraMirror);
+  // 开着画面时立刻重排一帧最直观；没开就等下次 startCamera 后自然生效
+  if (cameraStream && !cameraBusy && video.readyState >= 2) {
+    cameraBusy = true;
+    detectCameraFrame().catch(err => console.warn('[摄像头检测]', err)).finally(() => { cameraBusy = false; });
+  }
+});
 
 /* ---------------- 水波点击反馈 ----------------
    绑在 document 上做事件委托，所以对动态生成的元素同样生效。

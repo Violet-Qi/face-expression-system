@@ -84,10 +84,14 @@ function mosaicCanvas(c, block) {
  *
  * @param {CanvasRenderingContext2D} ctx  要画到的画布上下文
  * @param {HTMLImageElement|HTMLVideoElement} srcEl  像素来源（原图 / 视频帧）
- * @param {{x,y,width,height}} box  人脸框（原始像素坐标）
+ * @param {{x,y,width,height}} box  人脸框（**源像素坐标系**）
  * @param {number} [block] 格子边长；不传则按人脸大小自适应
+ * @param {{x,y,width,height}} [destBox] 落位框；默认与 box 相同。摄像头镜像时传入
+ *        水平镜像后的 box —— 源裁剪仍按原 box（读的是视频原始像素），
+ *        落位按 destBox（对应翻转后画面里脸的实际位置）。
  */
-function mosaicFaceRect(ctx, srcEl, box, block) {
+function mosaicFaceRect(ctx, srcEl, box, block, destBox) {
+  const dst = destBox || box;
   const w = Math.round(box.width);
   const h = Math.round(box.height);
   if (!w || !h || w < 4 || h < 4) return;
@@ -109,7 +113,7 @@ function mosaicFaceRect(ctx, srcEl, box, block) {
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(tmp, 0, 0, cols, rows, box.x, box.y, box.width, box.height);
+  ctx.drawImage(tmp, 0, 0, cols, rows, dst.x, dst.y, dst.width, dst.height);
   ctx.restore();
 }
 
@@ -323,6 +327,25 @@ function renderPreviewMask() {
   lastResults.forEach(res => mosaicFaceRect(ctx, sourceImg, res.detection.box));
 }
 
+/**
+ * 一张脸的「年龄性别」文案（唯一出处，renderInfo 与「复制结果」都用它，避免两处漂移）。
+ * 规则（与 task-78 一致，写死别处不要复制）：
+ *   · 没有 age/gender（ageGenderNet 未加载 → recognize 链没接）返回 ''，调用方据此不渲染/不拼。
+ *   · 年龄只显示区间不显示小数：center=round(age/5)*5，[center-5, center+5] 共 10 岁宽，
+ *     下限压到 0。模型精度撑不起「32.3 岁」这种假精度。
+ *   · 性别：genderProbability ≥ 0.65 才报男/女，否则「性别不确定」——半信半疑的猜测不如不猜。
+ */
+function faceMetaText(res) {
+  if (!(res.age != null && res.gender)) return '';
+  const center = Math.round(res.age / 5) * 5;
+  const lo = Math.max(0, center - 5);
+  const hi = center + 5;
+  const gText = res.genderProbability >= 0.65
+    ? (res.gender === 'male' ? '男' : '女')
+    : '性别不确定';
+  return `年龄约 ${lo}–${hi} 岁 · ${gText}`;
+}
+
 /** 图片模式：在下方信息框输出每张人脸的类别与置信度 */
 function renderInfo(results, costMs, groups) {
   // 只改标题文字节点 #infoTitleText，别对 #infoTitle 整体赋值 ——
@@ -388,6 +411,17 @@ function renderInfo(results, costMs, groups) {
       `<span class="face-percent">${pct.toFixed(1)}%</span>`;
 
     infoContent.appendChild(row);
+
+    /* 年龄性别附加行（.face-meta，stylist 的 CSS 按这个类名写的）。
+       规则见 faceMetaText()（唯一出处，「复制结果」也走它，两处文案不会漂）。
+       只进展示：不进统计（stats-trend.js）、不上报（report.js）、不进批量 CSV。 */
+    const metaText = faceMetaText(res);
+    if (metaText) {
+      const meta = document.createElement('p');
+      meta.className = 'face-meta';
+      meta.textContent = metaText;
+      infoContent.appendChild(meta);
+    }
   });
 }
 

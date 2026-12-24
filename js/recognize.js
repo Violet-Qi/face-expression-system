@@ -116,6 +116,14 @@ async function recognizeCurrentImage(draw) {
     .detectAllFaces(resultImg, options)   // 检测所有人脸
     .withFaceLandmarks(useTinyLandmarks())              // 定位 68 个关键点（用轻量模型）
     .withFaceExpressions();               // 逐张人脸做表情分类
+  /* 年龄性别：模型加载失败时（models.js 允许降级）isLoaded 为 false，
+     此时不接这一步，results 里就没有 age/gender 字段，render.js 会自动不渲染那一行。
+     放在 withFaceDescriptors 之前 —— 该库两种顺序都支持（lead 实测），
+     固定一种即可，保证 useGroup 开/关两条路径都带上 age/gender。
+     设计边界：age/gender 只进 renderInfo 的展示，不进统计、不上报、不进批量 CSV。 */
+  if (faceapi.nets.ageGenderNet && faceapi.nets.ageGenderNet.isLoaded) {
+    chain = chain.withAgeAndGender();
+  }
   if (useGroup) chain = chain.withFaceDescriptors();   // 计算人脸特征向量（用于分组）
   const results = await chain;
 
